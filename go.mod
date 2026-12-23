@@ -1,3 +1,3 @@
 module github.com/ximura/go-workerpool
 
-go 1.25.7
+go 1.27.5

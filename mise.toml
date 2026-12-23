@@ -6,12 +6,12 @@ PROJECT_NAME = "{{ config_root | basename }}"
 BUILD_DIR = "{{ config_root }}/bin"
 
 [tools]
-go = "1.27.0"
+go = "1.27.5"
 "go:github.com/go-delve/delve/cmd/dlv" = "latest"
 
 [tasks.build]
 description = "Build"
-run = "go build -o=./bin/${PROJECT_NAME} ./..."
+run = "go build -o=./bin/${PROJECT_NAME} ./cmd/workerpool"
 
 [tasks.test]
 description = "Run all tests"
