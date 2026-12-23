@@ -22,6 +22,7 @@ type Pool interface {
     // 3. Wait for queued and running jobs to finish.
     // 4. Stop worker goroutines.
     // 5. Respect the shutdown deadline.
+    // 6. the timeout only stops the caller from waiting. It does not automatically cancel the pool.
     Shutdown(ctx context.Context) error
 
     // Initiates immediate cancellation.
@@ -37,6 +38,7 @@ type Pool interface {
     // - Block until all worker goroutines exit.
     // - Allow the caller to stop waiting through its context.
     // - Not initiate shutdown by itself.
+    // - Calling on already stopped pool returns immediately
     Wait(ctx context.Context) error
 }
 ```
@@ -65,11 +67,11 @@ What should happen to the 10 queued tasks? What happens to concurrent submission
 
 What's the difference between:
 - Cancelling the context passed to Submit.
-    - if context already canceled no work should be added to pool, Submit should return error
+    - abort submission
 - Cancelling the context passed to a running task.
-    - Running task should start gracefull shutdown
+    - Job receives cancellation signal
 - Cancelling the entire pool.
-    - start gracefull shutdown
+    - Immediately cancel and discard pending jobs
 
 ```
 Running
@@ -93,5 +95,15 @@ Queue capacity zero means no waiting queue. A submission waits until a worker is
 
 Submit() returning an error can tell us whether submission succeeded. But how should we expose errors produced during execution?
 
-Pool should give posibility to recieve job result, success or error.
-So interface should have some Result method that return channel, channel type should be job id and result (can be error)
+Open question for now
+
+## Synchronization
+
+1. Worker is busy executing Job A.
+2. Job B enters the queue.
+3. Another goroutine calls Submit(Job C) and blocks because the queue is full.
+4. Another goroutine calls Shutdown().
+
+What happens to Job C?
+
+Cancel submissions that haven't successfully entered the queue.
