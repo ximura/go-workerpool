@@ -13,6 +13,7 @@ type Pool interface {
     // - Respect the caller's context while waiting for queue capacity.
     // - Return an error if the pool is shutting down or stopped.
     // Important: Submit returning nil means the job was accepted into the pool, not necessarily that execution succeeded.
+    // A job is accepted at the moment it is successfully handed off to a worker or inserted into the queue.
     Submit(ctx context.Context, job Job) error
 
     // Initiates graceful shutdown.
@@ -22,7 +23,7 @@ type Pool interface {
     // 3. Wait for queued and running jobs to finish.
     // 4. Stop worker goroutines.
     // 5. Respect the shutdown deadline.
-    // 6. the timeout only stops the caller from waiting. It does not automatically cancel the pool.
+    // 6. the timeout only stops the caller from waiting. Shutdown continues asynchronously after the caller's timeout.
     Shutdown(ctx context.Context) error
 
     // Initiates immediate cancellation.
